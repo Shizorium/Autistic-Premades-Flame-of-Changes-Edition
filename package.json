@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/exhaustion.test.js && node tests/exhaustion-toggle.test.js && node tests/auriandria.test.js && node tests/black-hundred-mask.test.js && node tests/due-punishment.test.js && node tests/enlightenment.test.js"
+    "test": "node tests/exhaustion.test.js && node tests/exhaustion-toggle.test.js && node tests/auriandria.test.js && node tests/black-hundred-mask.test.js && node tests/due-punishment.test.js && node tests/enlightenment.test.js && node tests/flame-symbol.test.js"
   }
 }

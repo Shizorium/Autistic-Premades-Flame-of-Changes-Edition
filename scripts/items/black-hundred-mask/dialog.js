@@ -1,4 +1,4 @@
-import { characterLevel, maskState, SYMBOLS, symbolDescription, symbolSlots } from "./data.js";
+import { characterLevel, maskState, SYMBOLS, symbolAvailable, symbolDescription, symbolSlots } from "./data.js";
 
 export function selectionContent(actor, item) {
   const escape = foundry.utils.escapeHTML;
@@ -9,7 +9,8 @@ export function selectionContent(actor, item) {
     const current = selected[index] ?? "";
     const options = [["", { name: "Без символа" }], ...Object.entries(SYMBOLS)].map(([key, symbol]) => {
       const text = symbolDescription(key, level);
-      return `<button type="button" role="option" data-symbol="${key}" title="${escape(text)}" data-tooltip="${escape(text)}" aria-selected="${key === current}">${symbol.name}</button>`;
+      const locked = key && !symbolAvailable(key, level);
+      return `<button type="button" role="option" data-symbol="${key}" ${locked ? 'data-locked disabled' : ''} title="${escape(text)}" data-tooltip="${escape(text)}" aria-selected="${key === current}">${symbol.name}</button>`;
     }).join("");
     return `<div class="mask-symbol-row"><label>Символ ${index + 1}</label>
       <input type="hidden" name="symbol${index}" value="${current}">
@@ -19,7 +20,7 @@ export function selectionContent(actor, item) {
   }).join("");
   return `<div class="apfce-mask-picker"><p>Уровень ${level} · доступно символов: ${slots}. Наведите на символ в списке, чтобы увидеть его действие на текущем уровне.</p>
     <p>Символы можно менять и снимать в любое время. Выберите «Без символа», чтобы освободить место, или «Снять все символы», чтобы убрать их полностью. Одинаковые символы не складываются.</p>
-    ${rows}${level > 10 ? "<p>Эффекты автоматизированы до 10-го уровня включительно; более высокие свойства сохраняются в описании.</p>" : ""}</div>`;
+    ${rows}</div>`;
 }
 
 export function bindSymbolDropdowns(root) {
@@ -30,7 +31,8 @@ export function bindSymbolDropdowns(root) {
     for (const row of picker.querySelectorAll(".mask-symbol-row")) {
       const current = row.querySelector("input").value;
       for (const button of row.querySelectorAll("[data-symbol]")) {
-        button.disabled = Boolean(button.dataset.symbol && button.dataset.symbol !== current && selected.includes(button.dataset.symbol));
+        button.disabled = button.hasAttribute("data-locked")
+          || Boolean(button.dataset.symbol && button.dataset.symbol !== current && selected.includes(button.dataset.symbol));
         button.setAttribute("aria-selected", String(button.dataset.symbol === current));
       }
     }

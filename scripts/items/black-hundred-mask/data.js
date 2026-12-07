@@ -1,4 +1,5 @@
 import { MODULE_ID, isItem } from "../../lib/identifier.js";
+import { FLAME_NAME, FLAME_SYMBOL, flameDescription } from "./flame-data.js";
 
 export const MASK_ID = "black-hundred-mask";
 export const WILL_ID = "black-hundred-mask-will";
@@ -30,7 +31,8 @@ export const SYMBOLS = {
     14: "Один раз в свой ход свободным действием бросьте Кость Здоровья без расходования и восстановите ПЗ в размере броска + модификатор Выносливости + модификатор Интеллекта; только пока здоровье ниже половины; не работает при 0 ПЗ. Также один раз за ход можно восстановить половину максимальных ПЗ ценой уменьшения максимальных ПЗ вдвое; после этого нельзя получать временные максимальные или временные ПЗ; «Высшее восстановление» не возвращает потерянный максимум; не работает при 0 ПЗ.",
     17: "Один раз в свой ход свободным действием бросьте две Кости Здоровья без расходования и восстановите ПЗ в размере суммы бросков + удвоенный модификатор Выносливости + удвоенный модификатор Интеллекта; не работает при 0 ПЗ. Также один раз за ход можно восстановить половину максимальных ПЗ ценой уменьшения максимальных ПЗ на четверть; «Высшее восстановление» не возвращает потерянный максимум; не работает при 0 ПЗ.",
     20: "?????"
-  } }
+  } },
+  [FLAME_SYMBOL]: { name: FLAME_NAME, levels: Object.fromEntries([3, 6, 10, 14, 18].map(level => [level, flameDescription(level)])) }
 };
 
 export const isMask = item => isItem(item, MASK_ID);
@@ -44,12 +46,15 @@ export function characterLevel(actor) {
 export const symbolSlots = level => level >= 9 ? 3 : level >= 4 ? 2 : 1;
 export const automationTier = actor => [10, 6, 3, 1].find(level => characterLevel(actor) >= level);
 export function symbolDescription(symbol, level) {
+  if (symbol === FLAME_SYMBOL) return flameDescription(level);
   const rule = SYMBOLS[symbol];
   if (!rule) return "Без символа.";
   const tier = Object.keys(rule.levels).map(Number).sort((a, b) => b - a).find(value => level >= value) ?? 1;
   const text = rule.levels[tier];
   return level > 10 ? `${text} Автоматизация ограничена 10-м уровнем: ${rule.levels[10]}` : text;
 }
+
+export const symbolAvailable = (symbol, level) => Object.hasOwn(SYMBOLS, symbol) && (symbol !== FLAME_SYMBOL || level >= 3);
 export function selectedMask(actor) {
   const state = maskState(actor);
   const item = actor?.items?.get(state.itemId);

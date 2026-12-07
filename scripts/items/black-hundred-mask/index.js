@@ -1,10 +1,13 @@
 import { MODULE_ID } from "../../lib/identifier.js";
 import {
   activeSymbols, automationTier, characterLevel, isMask, isWill, MASK_STATE,
-  maskEffectData, maskState, selectedMask, SYMBOLS, symbolSlots, willFeatureData
+  maskEffectData, maskState, selectedMask, SYMBOLS, symbolAvailable, symbolSlots, willFeatureData
 } from "./data.js";
 import { chooseSymbols } from "./dialog.js";
 import { regenerateWill, useWill } from "./will.js";
+import { registerFlameAttacks } from "./flame-attacks.js";
+import { refreshMaskPackRules, syncFlameGrants } from "./flame-grants.js";
+import { spellPointsItem } from "../../auriandria/spellpoints.js";
 
 const syncing = new Map(), choosing = new Set();
 let registered = false;
@@ -29,16 +32,22 @@ export function registerBlackHundredMask() {
     if (activity.actor?.isOwner) safely(isMask(activity.item) ? useBlackHundredMask(activity.item) : useWill(activity.actor));
     return false;
   });
+  registerFlameAttacks(report);
   Hooks.on("dnd5e.postBuildDamageRollConfig", markMagicalAttacks);
   for (const event of ["createItem", "updateItem", "deleteItem"]) {
     Hooks.on(event, (item, ...args) => {
       const userId = args.at(-1);
-      if (userId !== game.user.id || !item.actor?.isOwner || (!isMask(item) && item.type !== "class")) return;
+      if (userId !== game.user.id || !item.actor?.isOwner) return;
+      const pointsChanged = item.system?.identifier === "spell-points" || spellPointsItem(item.actor)?.id === item.id
+        || item.actor.flags?.dnd5espellpoints?.item === item.id;
+      if (!isMask(item) && item.type !== "class" && !pointsChanged) return;
       safely(syncMask(item.actor));
     });
   }
   Hooks.on("updateActor", (actor, changes, _options, userId) => {
-    if (userId === game.user.id && actor.isOwner && (changes.system?.details || "system.details.level" in changes)) safely(syncMask(actor));
+    if (userId !== game.user.id || !actor.isOwner) return;
+    if (changes.system?.details || "system.details.level" in changes || changes.flags?.dnd5espellpoints
+      || "flags.dnd5espellpoints.item" in changes) safely(syncMask(actor));
   });
   Hooks.on("updateCombat", (combat, changes) => {
     const actor = combat.combatant?.actor;
@@ -65,7 +74,8 @@ export function syncMask(actor) {
 async function synchronize(actor) {
   if (!actor?.isOwner) return;
   const item = selectedMask(actor), state = maskState(actor);
-  const symbols = item ? [...new Set((state.symbols ?? []).filter(symbol => Object.hasOwn(SYMBOLS, symbol)))].slice(0, symbolSlots(characterLevel(actor))) : [];
+  const level = characterLevel(actor);
+  const symbols = item ? [...new Set((state.symbols ?? []).filter(symbol => symbolAvailable(symbol, level)))].slice(0, symbolSlots(level)) : [];
   const effects = [...(actor.effects ?? [])].filter(effect => effect.flags?.[MODULE_ID]?.blackHundredMaskEffect);
   if (symbols.length) {
     const data = maskEffectData(actor, item, symbols), effect = effects.shift();
@@ -84,12 +94,13 @@ async function synchronize(actor) {
     else if (feature.system.description.value !== data.system.description.value) await feature.update({ "system.description": data.system.description });
   }
   if (features.length) await actor.deleteEmbeddedDocuments("Item", features.map(feature => feature.id));
+  await syncFlameGrants(actor, symbols);
 }
 
 export async function applySymbols(item, symbols) {
   const actor = item.actor;
   if (!actor?.isOwner || !isMask(item)) return;
-  if (!Array.isArray(symbols) || symbols.some(symbol => !Object.hasOwn(SYMBOLS, symbol))
+  if (!Array.isArray(symbols) || symbols.some(symbol => !symbolAvailable(symbol, characterLevel(actor)))
     || new Set(symbols).size !== symbols.length || symbols.length > symbolSlots(characterLevel(actor))) {
     throw new Error("Выберите разные известные символы в пределах доступного количества.");
   }
@@ -122,6 +133,7 @@ export async function useBlackHundredMask(item) {
 }
 
 export async function readyBlackHundredMask() {
+  try { await refreshMaskPackRules(); } catch (error) { report(error); }
   const actors = new Map();
   for (const actor of game.actors ?? []) actors.set(actor.uuid, actor);
   for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) {

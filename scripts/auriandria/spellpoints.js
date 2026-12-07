@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../lib/identifier.js";
+import { isFlameSpell } from "../items/black-hundred-mask/flame-data.js";
 import { formOf, transitionOf } from "./data.js";
 
 const DEFAULT_COSTS = [0, 2, 3, 5, 6, 7, 9, 10, 11, 13];
@@ -56,11 +57,16 @@ export function spellCost(activity, usage, message) {
 }
 
 export function consumeAuriandriaSpellPoints(activity, usage, message, updates) {
-  if (!isAuriandria(activity.actor) || !activity.isSpell || !activity.consumption.spellSlot
-    || !usage.consume?.spellPoints || usage.consume.spellSlot) return;
+  const flameSpell = isFlameSpell(activity.item);
+  if ((!flameSpell && !isAuriandria(activity.actor)) || !activity.isSpell || !activity.consumption.spellSlot) return;
+  if (flameSpell && (!usage.consume?.spellPoints || usage.consume.spellSlot)) {
+    ui.notifications.warn("Заклинания Символа Пламени требуют расхода Spell Points.");
+    return false;
+  }
+  if (!usage.consume?.spellPoints || usage.consume.spellSlot) return;
   const item = spellPointsItem(activity.actor);
   if (!item) {
-    ui.notifications.error("Ауриандрия: не найден счётчик очков заклинаний.");
+    ui.notifications.error("Не найден счётчик очков заклинаний.");
     return false;
   }
   try {
@@ -95,9 +101,9 @@ export function installSpellPointsAdapter(SpellPoints) {
   SpellPoints.apfceAuriandriaAdapter = true;
   const original = SpellPoints.castSpell;
   // The installed module starts an async update from a synchronous hook. For these
-  // forms, charge via dnd5e's awaited consumption update instead, exactly once.
+  // forms and for the mask's spells, charge via dnd5e's awaited consumption update.
   SpellPoints.castSpell = function(activity, ...args) {
-    if (isAuriandria(activity?.actor)) return;
+    if (isAuriandria(activity?.actor) || isFlameSpell(activity?.item)) return;
     return original.call(this, activity, ...args);
   };
   Hooks.on("dnd5e.activityConsumption", consumeAuriandriaSpellPoints);
