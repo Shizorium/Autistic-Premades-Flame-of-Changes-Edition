@@ -13,6 +13,9 @@ export const EXECUTOR_JSON = `modules/${MODULE_ID}/pack-src/features/executor-of
 export const DUE_PUNISHMENT_ID = "due-punishment";
 export const DUE_PUNISHMENT_ITEM_ID = "apfceDuePunish01";
 export const DUE_PUNISHMENT_ACTIVITY_ID = "apfceDuePunAct01";
+export const ENLIGHTENMENT_ID = "enlightenment";
+export const ENLIGHTENMENT_ITEM_ID = "apfceEnlight0001";
+export const ENLIGHTENMENT_ACTIVITY_ID = "apfceEnlightAct1";
 export const FRIGHTENED_EFFECT_ID = "apfceFrighten001";
 export const GOLDEN_CHAINS_ID = "golden-chains";
 export const CHAINS_ACTIVITY_ID = "apfceChainsAct01";
@@ -38,6 +41,13 @@ export const PACK_ENTRIES = [
     folderName: EXECUTOR_FOLDER_NAME,
     color: "#c9a227",
     json: `modules/${MODULE_ID}/pack-src/features/due-punishment.json`
+  },
+  {
+    itemId: ENLIGHTENMENT_ITEM_ID,
+    folderId: EXECUTOR_FOLDER_ID,
+    folderName: EXECUTOR_FOLDER_NAME,
+    color: "#c9a227",
+    json: `modules/${MODULE_ID}/pack-src/features/enlightenment.json`
   },
   {
     itemId: "apfceBlackMask01",

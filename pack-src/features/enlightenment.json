@@ -1,0 +1,32 @@
+{
+  "_id": "apfceEnlight0001",
+  "name": "Enlightenment",
+  "type": "feat",
+  "img": "icons/magic/holy/prayer-hands-glowing-yellow.webp",
+  "system": {
+    "description": {
+      "value": "<p>As a free action, beseech the Light for knowledge or practical skill you did not originally have. Choose a skill in which you are not proficient. Double your proficiency bonus for checks with that skill, and its total modifier cannot be lower than +5. When you select a new skill, it replaces the previous selection.</p><p>You can do this a number of times equal to 1 + your proficiency bonus. You regain all expended uses after a long rest and one expended use after a short rest. Track these uses manually.</p>",
+      "chat": ""
+    },
+    "source": {
+      "custom": "Autistic Premades Flame of Changes Edition",
+      "revision": 1,
+      "rules": "2014"
+    },
+    "identifier": "enlightenment",
+    "type": { "value": "class", "subtype": "" },
+    "requirements": "Arbiter of Light, Barbarian",
+    "activities": {
+      "apfceEnlightAct1": {
+        "_id": "apfceEnlightAct1",
+        "type": "utility",
+        "name": "Enlightenment",
+        "sort": 0,
+        "activation": { "type": "special", "value": 1, "condition": "Free action", "override": false },
+        "consumption": { "targets": [], "scaling": { "allowed": false, "max": "" }, "spellSlot": false },
+        "roll": { "formula": "", "name": "", "prompt": false, "visible": false }
+      }
+    }
+  },
+  "effects": []
+}
