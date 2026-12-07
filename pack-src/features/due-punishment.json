@@ -1,0 +1,34 @@
+{
+  "_id": "apfceDuePunish01",
+  "name": "Due Punishment",
+  "type": "feat",
+  "img": "icons/commodities/metal/chain-steel.webp",
+  "system": {
+    "description": {
+      "value": "<p><strong>Due Punishment</strong> (Level 6)</p><p>Expend one use to have your golden chains crush, pierce, or burn every creature you are currently grappling with them. Roll a number of d6 equal to your Rage Damage bonus and deal the total to each of those creatures as bludgeoning, piercing, or acid damage of your choice. You regain the expended use at the start of your next turn.</p><p>When you choose piercing damage, you may make a Strength (Insight) check to obtain a confession from one of those creatures.</p>",
+      "chat": ""
+    },
+    "source": {
+      "custom": "Autistic Premades Flame of Changes Edition",
+      "revision": 1,
+      "rules": "2014"
+    },
+    "identifier": "due-punishment",
+    "type": { "value": "class", "subtype": "" },
+    "requirements": "Arbiter of Light, Barbarian 6",
+    "prerequisites": { "level": 6 },
+    "uses": { "spent": 0, "max": "1", "recovery": [] },
+    "activities": {
+      "apfceDuePunAct01": {
+        "_id": "apfceDuePunAct01",
+        "type": "utility",
+        "name": "Due Punishment",
+        "sort": 0,
+        "activation": { "type": "special", "value": 1, "condition": "While grappling with Golden Chains", "override": false },
+        "consumption": { "targets": [], "scaling": { "allowed": false, "max": "" }, "spellSlot": false },
+        "roll": { "formula": "", "name": "", "prompt": false, "visible": false }
+      }
+    }
+  },
+  "effects": []
+}

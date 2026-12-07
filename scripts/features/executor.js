@@ -122,7 +122,7 @@ function isRageEffect(effect) {
   return /^rage$/i.test(name) || /^ярость$/i.test(name);
 }
 
-function isRaging(actor, except) {
+export function isRaging(actor, except) {
   return (actor?.effects ?? []).some((effect) => effect !== except && !effect.disabled && isRageEffect(effect));
 }
 
@@ -276,18 +276,17 @@ async function contestGrapple(actor) {
   await reportContest(actor, `Атлетика ${attackTotal} против ${defenseTotal}. ${outcome}`);
 }
 
-function chainReach(actor) {
-  const classes = actor.itemTypes?.class ?? [];
-  let level = null;
-  for (const cls of classes) {
+export function barbarianClass(actor) {
+  return (actor.itemTypes?.class ?? []).find((cls) => {
     const identifier = cls.system?.identifier || cls.identifier || "";
     const name = cls.name || "";
-    if (identifier === "barbarian" || /^barbarian$/i.test(name) || name === "Варвар") {
-      level = Number(cls.system?.levels) || 0;
-      break;
-    }
-  }
-  if (level === null) level = Number(actor.system?.details?.level) || 0;
+    return identifier === "barbarian" || /^barbarian$/i.test(name) || name === "Варвар";
+  });
+}
+
+function chainReach(actor) {
+  const cls = barbarianClass(actor);
+  const level = Number(cls ? cls.system?.levels : actor.system?.details?.level) || 0;
   return level >= 10 ? 30 : 15;
 }
 
@@ -556,6 +555,15 @@ function chainGrappleEffect(actor, grapplerUuid) {
   return actor?.effects?.find((effect) =>
     effect.getFlag(MODULE_ID, "chainGrapple") && effect.getFlag(MODULE_ID, "grappler") === grapplerUuid
   ) ?? null;
+}
+
+export async function activeChainTargets(grappler) {
+  const uuids = new Set(grappler.getFlag(MODULE_ID, "chainGrapples") ?? []);
+  const targets = await Promise.all([...uuids].map((uuid) => fromUuid(uuid)));
+  return targets.filter((target) => {
+    const effect = chainGrappleEffect(target, grappler.uuid);
+    return effect && !effect.disabled && !effect.isSuppressed && effect.statuses?.has("grappled");
+  });
 }
 
 async function maintainChainGrapples(actor) {
